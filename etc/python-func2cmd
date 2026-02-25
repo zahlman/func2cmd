@@ -1,0 +1,26 @@
+#!/usr/bin/python
+
+from pathlib import Path
+import os, sys
+
+here = Path(__file__)
+
+desc, name_line, open_brace, *code, close_brace = map(str.strip, sys.stdin)
+name, _, desc = desc.partition(' ')
+name2, _, parens = name_line.partition(' ')
+
+actual = (desc, parens, name, open_brace, close_brace)
+expected = ('is a function', '()', name2, '{', '}')
+
+if actual != expected:
+    print('Not a function; aborting.')
+    sys.exit(1)
+
+path = here.parent / name
+
+with open(path, 'w') as f:
+    f.write('#!/bin/bash\n\n')
+    for line in code:
+        f.write(line + '\n')
+
+os.chmod(path, 0o755)

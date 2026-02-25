@@ -1,0 +1,7 @@
+#!/bin/bash
+
+file=~/.local/bin/"$1";
+env="$(dirname $(readlink $(which pyp)))";
+echo "#!""$env/python" > "$file";
+pyp --explain "$2" | tail -n +2 >> "$file";
+chmod +x "$file"

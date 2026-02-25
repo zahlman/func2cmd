@@ -1,0 +1,45 @@
+#!/bin/bash
+
+# https://stackoverflow.com/questions/59895
+here=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+
+crash() { echo 'Not a function; aborting.'; exit; }
+
+require() { if [ "$1" != "$2" ]; then crash; fi; }
+
+# Parse the "header" of `type` output.
+# https://stackoverflow.com/questions/1335815
+# https://stackoverflow.com/questions/1527049
+read -r -a line
+name="${line[0]}"
+file="${here}/${name}"
+require "${line[*]:1}" 'is a function'
+
+read -r -a line
+require "${line[0]}" "$name"
+require "${line[*]:1}" '()'
+
+read -r -a line
+require "$line" '{'
+
+# Build up an array of lines to write.
+# We'll check for a closing `}` before writing anything.
+code=("#!/bin/bash" "")
+
+while read -r line; do
+    if [ "$line" = '}' ]; then
+        valid=true
+        break
+    fi
+    # https://stackoverflow.com/questions/369758
+    code+=("${line#${line%%[![:space:]]*}}")
+done
+
+# Require the last line to be a closing brace.
+if [ "$valid" != true ]; then crash; fi
+if read; then crash; fi
+
+# All good, so write the file.
+# https://stackoverflow.com/questions/20243467
+printf "%s\n" "${code[@]}" > "$file"
+chmod 755 "$file"

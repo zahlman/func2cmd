@@ -1,0 +1,22 @@
+#!/bin/bash
+
+if [[ $EUID -gt 0 ]]; then
+    echo "This script must run as root"
+    exit 1
+fi
+if [[ -z "${SUDO_USER-}" ]]; then 
+    echo "Sudo user not found"
+    exit 1
+fi
+if [[ -z "${1-}" ]]; then
+    echo "Usage: sudo share-command SCRIPTNAME"
+    exit 1
+fi
+user_bin="$(getent passwd $SUDO_USER | cut -d: -f6)/.local/bin"
+src="$user_bin/$1"
+dst="/usr/local/bin/$1"
+if [[ -f "$dst" ]]; then
+    echo "Already exists"
+    exit 1
+fi
+/usr/bin/install -m 755 "$src" "$dst"
