@@ -18,9 +18,9 @@ And then I thought, maybe others could benefit from this setup as well, so here 
 
 1. (Recommended) Add this to your `~/.bashrc`, `~/.bash_aliases` or similar file, to simplify command-line use:
 
-```
-make-command () { type "$1" | func2cmd && unset "$1"; }
-```
+    ```
+    make-command () { type "$1" | func2cmd && unset "$1"; }
+    ```
 
 Note that it isn't possible to replace this cleanly with a script; the script will run in an environment that doesn't contain the function being converted (unless you `export -f` first, which defeats the goal of simplifying use).
 
